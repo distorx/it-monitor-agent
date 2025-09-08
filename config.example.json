@@ -1,0 +1,31 @@
+{
+  "server": "http://dashboard.example.com:8765",
+  "agent_id": null,
+  "interval": 30,
+  "use_tailscale": true,
+  "tags": [
+    "production",
+    "web",
+    "us-east-1"
+  ],
+  "thresholds": {
+    "cpu_warning": 70,
+    "cpu_critical": 90,
+    "mem_warning": 80,
+    "mem_critical": 95,
+    "disk_warning": 80,
+    "disk_critical": 90
+  },
+  "features": {
+    "collect_network_stats": true,
+    "collect_process_list": false,
+    "collect_docker_stats": false,
+    "discover_tailscale_peers": true
+  },
+  "logging": {
+    "level": "INFO",
+    "file": null,
+    "max_size_mb": 10,
+    "backup_count": 3
+  }
+}

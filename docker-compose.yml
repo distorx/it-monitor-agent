@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  # Single agent deployment
+  monitor-agent:
+    build: .
+    image: it-monitor-agent:latest
+    container_name: monitor-agent
+    restart: unless-stopped
+    environment:
+      - IT_MONITOR_SERVER=http://dashboard:8765
+      - IT_MONITOR_AGENT_ID=${HOSTNAME:-docker-agent}
+      - IT_MONITOR_INTERVAL=30
+      - IT_MONITOR_DEBUG=false
+    # Required for system metrics access
+    pid: host
+    network_mode: host
+    volumes:
+      # Optional: Mount config file
+      - ./config.json:/opt/it-monitor-agent/config.json:ro
+      # For disk metrics
+      - /:/host:ro
+    deploy:
+      resources:
+        limits:
+          cpus: '0.10'
+          memory: 100M
+        reservations:
+          cpus: '0.05'
+          memory: 50M
+
+  # Multi-agent deployment example
+  monitor-agent-web:
+    extends:
+      service: monitor-agent
+    container_name: monitor-agent-web
+    environment:
+      - IT_MONITOR_AGENT_ID=web-server
+      - IT_MONITOR_SERVER=http://192.168.1.100:8765
+
+  monitor-agent-db:
+    extends:
+      service: monitor-agent
+    container_name: monitor-agent-db
+    environment:
+      - IT_MONITOR_AGENT_ID=db-server
+      - IT_MONITOR_SERVER=http://192.168.1.100:8765
+
+  monitor-agent-cache:
+    extends:
+      service: monitor-agent
+    container_name: monitor-agent-cache
+    environment:
+      - IT_MONITOR_AGENT_ID=cache-server
+      - IT_MONITOR_SERVER=http://192.168.1.100:8765
+
+# Network configuration (optional)
+networks:
+  default:
+    name: monitoring
+    driver: bridge
